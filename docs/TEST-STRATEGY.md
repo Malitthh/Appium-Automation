@@ -30,7 +30,7 @@ The total is 28. A row of a data table counts as one test.
 - **State changes.** The cart goes from empty to filled to empty: by a swipe in `CartTest.productCanBeSwipedAway`, by an order in `OrderTest.customerPlacesAnOrder`.
 - **Interruption.** `CartTest.cartSurvivesABreak` puts the app away and brings it back. This only exists on a phone.
 - **An independent calculation.** `PriceRules` works out the tax and the total itself. If a test only added up numbers from the screen, a wrong price on the screen would pass.
-- **A check on the whole list.** `CatalogueTest.productsAreSorted` scrolls to the end. It checks the order and also that no product went missing.
+- **A check on the whole list.** `CatalogueTest.productsAreSorted` scrolls to the end. It checks the order and also that no product went missing. On a phone, only what is on the screen can be read, so `Screen.readAll` collects the names while it scrolls.
 
 ## Test levels
 
@@ -38,7 +38,9 @@ These are all end-to-end tests, because we have only the finished app. They are 
 
 One order journey walks through every screen. The other tests jump to the screen they need with a link such as `swaglabs://cart/0`, where 0 is the number of a product. This saves time, and a broken product list doesn't stop the price tests.
 
-Each test starts the app with empty data. This costs a few seconds per test. In return, a failed test can't take others down with it.
+All 28 tests take about 5 and a half minutes on the emulator on GitHub, so about 11 seconds each. With the setup, a run there takes about 7 and a half minutes.
+
+Each test starts the app with empty data. That is part of the 11 seconds. In return, a failed test can't take others down with it.
 
 ## What we don't test, and why
 

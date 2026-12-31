@@ -59,7 +59,7 @@ cd Appium-Automation
 
 Then open `target/report/index.html` in your browser.
 
-The tests start and stop the Appium server themselves. You should see:
+The tests start and stop the Appium server themselves. On the emulator on GitHub they take about 5 and a half minutes. You should see:
 
 ```
 Tests run: 28, Failures: 0, Errors: 0, Skipped: 6
