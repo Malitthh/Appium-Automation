@@ -81,6 +81,8 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.16.0</version>
 				<configuration>
+					<!-- A library brings an annotation processor that these tests don't use, and Java 21 warns about it -->
+					<proc>none</proc>
 					<!-- Every compiler warning stops the build -->
 					<compilerArgs>
 						<arg>-Xlint:all</arg>
