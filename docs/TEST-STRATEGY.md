@@ -38,9 +38,9 @@ These are all end-to-end tests, because we have only the finished app. They are 
 
 One order journey walks through every screen. The other tests jump to the screen they need with a link such as `swaglabs://cart/0`, where 0 is the number of a product. This saves time, and a broken product list doesn't stop the price tests.
 
-All 28 tests take about 5 and a half minutes on the emulator on GitHub, so about 11 seconds each. With the setup, a run there takes about 7 and a half minutes.
+All 28 tests take about 5 and a half minutes on the emulator on GitHub, so about 12 seconds each. With the setup, a run there takes about 7 and a half minutes.
 
-Each test starts the app with empty data. That is part of the 11 seconds. In return, a failed test can't take others down with it.
+Each test starts the app with empty data. That is part of the 12 seconds. In return, a failed test can't take others down with it.
 
 ## What we don't test, and why
 
