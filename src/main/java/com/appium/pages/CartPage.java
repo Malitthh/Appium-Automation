@@ -9,8 +9,10 @@ public final class CartPage {
     private static final String NAME = "test-Cart Content";
     static final By SCREEN = Screen.id(NAME);
 
+    // After scrolling, a name can be off the screen while its description is still on it. The first text is then
+    // the description, so a name is the text that has another one after it.
     private static final By PRODUCT_NAMES =
-            Screen.inside(NAME, "//*[@content-desc='test-Description']/android.widget.TextView[1]");
+            Screen.inside(NAME, "//*[@content-desc='test-Description']/android.widget.TextView[following-sibling::*]");
     private static final By DELETE = Screen.inside(NAME, "//*[@content-desc='test-Delete']");
     private static final By CHECKOUT = Screen.id("test-CHECKOUT");
 
