@@ -1,69 +1,60 @@
 package com.appium.pages;
 
-import io.appium.java_client.AppiumBy;
-import io.appium.java_client.AppiumDriver;
+import com.appium.app.Screen;
+import java.util.List;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.time.Duration;
+public final class CartPage {
 
-public class CartPage {
-    private final AppiumDriver driver;
-    private final WebDriverWait wait;
+    private static final String NAME = "test-Cart Content";
+    static final By SCREEN = Screen.id(NAME);
 
-    //locators
-    private final By checkoutBtn = AppiumBy.accessibilityId("test-CHECKOUT");
-    private final By continueBtn = AppiumBy.accessibilityId("test-CONTINUE");
-    private final By errorMsg = AppiumBy.accessibilityId("test-Error message");
-    private final By firstNameField = AppiumBy.accessibilityId("test-First Name");
-    private final By lastNameField = AppiumBy.accessibilityId("test-Last Name");
-    private final By postalCodeField = AppiumBy.accessibilityId("test-Zip/Postal Code");
-    private final By finishBtn = AppiumBy.androidUIAutomator("new UiSelector().text(\"FINISH\")");
-    private final By backHomeBtn = AppiumBy.accessibilityId("test-BACK HOME");
+    // After scrolling, a name can be off the screen while its description is still on it. The first text is then
+    // the description, so a name is the text that has another one after it.
+    private static final By PRODUCT_NAMES =
+            Screen.inside(NAME, "//*[@content-desc='test-Description']/android.widget.TextView[following-sibling::*]");
+    private static final By DELETE = Screen.inside(NAME, "//*[@content-desc='test-Delete']");
+    private static final By CHECKOUT = Screen.id("test-CHECKOUT");
 
-    public CartPage(AppiumDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    private final Screen screen;
+
+    CartPage(Screen screen) {
+        this.screen = screen;
+        screen.waitFor(SCREEN);
     }
 
-    public void tapCheckout() {
-        String uiScrollToElement = "new UiScrollable(new UiSelector().scrollable(true))"
-                + ".scrollIntoView(new UiSelector().description(\"test-CHECKOUT\"))";
-        driver.findElement(AppiumBy.androidUIAutomator(uiScrollToElement));
-
-        WebElement checkout = wait.until(ExpectedConditions.elementToBeClickable(checkoutBtn));
-        checkout.click();
+    static String link(String productNumbers) {
+        return "swaglabs://cart/" + productNumbers;
     }
 
-    public void tapContinue() {
-        WebElement continueElement = wait.until(ExpectedConditions.elementToBeClickable(continueBtn));
-        continueElement.click();
+    public AppHeader header() {
+        return new AppHeader(screen);
     }
 
-    public boolean isErrorMessageDisplayed() {
-        WebElement error = wait.until(ExpectedConditions.visibilityOfElementLocated(errorMsg));
-        return error.isDisplayed();
+    public List<String> productNames() {
+        return screen.readAll(PRODUCT_NAMES);
     }
 
-    public void fillCheckoutForm(String firstName, String lastName, String postalCode) {
-        driver.findElement(firstNameField).sendKeys(firstName);
-        driver.findElement(lastNameField).sendKeys(lastName);
-        driver.findElement(postalCodeField).sendKeys(postalCode);
+    /** Swipes the only product in the cart to the left and taps the bin behind it. */
+    public CartPage swipeAway(String product) {
+        By row = rowOf(product);
+        screen.swipeLeft(row);
+        screen.waitFor(DELETE).click();
+        screen.waitUntilGone(row);
+        return this;
     }
 
-    public void scrollToFinishAndTap() {
-        String uiScroll = "new UiScrollable(new UiSelector().scrollable(true))"
-                + ".scrollIntoView(new UiSelector().text(\"FINISH\"))";
-        driver.findElement(AppiumBy.androidUIAutomator(uiScroll));
-
-        WebElement finish = wait.until(ExpectedConditions.elementToBeClickable(finishBtn));
-        finish.click();
+    /** True when the customer can press Checkout. */
+    public boolean canCheckOut() {
+        return screen.scrollTo(CHECKOUT).isEnabled();
     }
 
-    public void tapBackHome() {
-        WebElement backHome = wait.until(ExpectedConditions.elementToBeClickable(backHomeBtn));
-        backHome.click();
+    public CheckoutDetailsPage checkOut() {
+        screen.tap(CHECKOUT);
+        return new CheckoutDetailsPage(screen);
+    }
+
+    private static By rowOf(String product) {
+        return Screen.inside(NAME, "//*[@content-desc='test-Item'][.//*[@text='" + product + "']]");
     }
 }

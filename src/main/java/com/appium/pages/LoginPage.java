@@ -1,62 +1,37 @@
 package com.appium.pages;
 
-import java.time.Duration;
+import com.appium.app.Screen;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import io.appium.java_client.AppiumBy;
-import io.appium.java_client.AppiumDriver;
+public final class LoginPage {
 
-public class LoginPage {
-    private final AppiumDriver driver;
-    private final WebDriverWait wait;
+    private static final By USERNAME = Screen.id("test-Username");
+    private static final By PASSWORD = Screen.id("test-Password");
+    private static final By LOGIN = Screen.id("test-LOGIN");
+    private static final By ERROR =
+            Screen.inside("test-Login", "//*[@content-desc='test-Error message']/android.widget.TextView");
 
-    public LoginPage(AppiumDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    private final Screen screen;
+
+    LoginPage(Screen screen) {
+        this.screen = screen;
+        screen.waitFor(LOGIN);
     }
 
-    private final By usernameField = AppiumBy.accessibilityId("test-Username");
-    private final By passwordField = AppiumBy.accessibilityId("test-Password");
-    private final By loginBtn = AppiumBy.accessibilityId("test-LOGIN");
-    private final By errorMsg = AppiumBy.xpath(
-            "//android.widget.TextView[@text=\"Username and password do not match any user in this service.\"]");
-
-    public void enterUsername(String username) {
-        WebElement user = wait.until(ExpectedConditions.visibilityOfElementLocated(usernameField));
-        user.clear();
-        user.sendKeys(username);
+    public HomePage login(String username, String password) {
+        submit(username, password);
+        return new HomePage(screen);
     }
 
-    public void enterPassword(String password) {
-        WebElement pass = wait.until(ExpectedConditions.visibilityOfElementLocated(passwordField));
-        pass.clear();
-        pass.sendKeys(password);
+    /** Presses Login and stays here, for a login that must be refused. */
+    public LoginPage submit(String username, String password) {
+        screen.type(USERNAME, username);
+        screen.type(PASSWORD, password);
+        screen.tap(LOGIN);
+        return this;
     }
 
-    public void tapLogin() {
-        WebElement button = wait.until(ExpectedConditions.elementToBeClickable(loginBtn));
-        button.click();
-    }
-
-    public void login(String username, String password) {
-        enterUsername(username);
-        enterPassword(password);
-        tapLogin();
-    }
-
-    public String getErrorMessage() {
-        WebElement msg = wait.until(ExpectedConditions.visibilityOfElementLocated(errorMsg));
-        return msg.getText();
-    }
-
-    public boolean isLoginPageVisible() {
-        try {
-            return wait.until(ExpectedConditions.visibilityOfElementLocated(usernameField)).isDisplayed();
-        } catch (Exception e) {
-            return false;
-        }
+    public String error() {
+        return screen.waitFor(ERROR).getText();
     }
 }
